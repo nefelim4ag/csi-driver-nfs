@@ -14,7 +14,9 @@
 
 FROM registry.k8s.io/build-image/debian-base:bookworm-v1.0.8
 
-ARG ARCH
+# buildx sets TARGETARCH; an explicit --build-arg ARCH (Makefile) still wins
+ARG TARGETARCH
+ARG ARCH=${TARGETARCH}
 ARG binary=./bin/${ARCH}/nfsplugin
 COPY ${binary} /nfsplugin
 

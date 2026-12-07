@@ -310,10 +310,7 @@ func (ns *NodeServer) NodeGetVolumeStats(_ context.Context, req *csi.NodeGetVolu
 	if !ok {
 		return nil, status.Errorf(codes.Internal, "failed to transform volume capacity size(%v)", volumeMetrics.Capacity)
 	}
-	used, ok := volumeMetrics.Used.AsInt64()
-	if !ok {
-		return nil, status.Errorf(codes.Internal, "failed to transform volume used size(%v)", volumeMetrics.Used)
-	}
+	used, usedComplete := ns.Driver.dirUsage.Used(req.VolumeId, req.VolumePath)
 
 	inodesFree, ok := volumeMetrics.InodesFree.AsInt64()
 	if !ok {
@@ -345,8 +342,10 @@ func (ns *NodeServer) NodeGetVolumeStats(_ context.Context, req *csi.NodeGetVolu
 		},
 	}
 
-	// cache the volume stats per volume
-	ns.Driver.volStatsCache.Set(req.VolumeId, &resp)
+	// cache the volume stats per volume, but not partial directory usage
+	if usedComplete {
+		ns.Driver.volStatsCache.Set(req.VolumeId, &resp)
+	}
 	return &resp, err
 }
 

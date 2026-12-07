@@ -67,6 +67,8 @@ type Driver struct {
 	// a timed cache storing volume stats <volumeID, volumeStats>
 	volStatsCache                Resource
 	volStatsCacheExpireInMinutes int
+	// background directory walker reporting used bytes per volume
+	dirUsage dirUsageTracker
 	// a timed cache storing volume deletion records <volumeID, "">
 	volDeletionCache Resource
 }
